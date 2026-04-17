@@ -132,3 +132,4 @@ In `main_qlearning_cilia_taskA.m`:
   * maximize swept area $\int y(s) ds$
 * Add a smoother free-tip condition by using a $(1-\xi)^2$ prefactor (enforces $\kappa(L)=0$ and $\kappa'(L)=0)$
 
+# RL-cilia

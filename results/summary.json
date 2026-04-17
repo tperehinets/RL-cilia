@@ -1,0 +1,104 @@
+{
+  "Random": {
+    "best_c": [
+      -3,
+      0,
+      -4
+    ],
+    "best_span": 0.9460940455263984,
+    "best_reward": 0.20889402832575876,
+    "best_Ebend": 14.744000344012793,
+    "best_Pwall": 0.0,
+    "best_minY": 0.0,
+    "greedy_rollout_span": null,
+    "greedy_rollout_c": null,
+    "mean_return_last2k": -10.536289010229316,
+    "mean_span_last2k": 0.5308169362947872,
+    "std_span_last2k": 0.2090680303575202,
+    "elapsed_s": 23.688105821609497
+  },
+  "Q-learning (\u03b5=0)": {
+    "best_c": [
+      1,
+      -2,
+      0
+    ],
+    "best_span": 0.8781288216797685,
+    "best_reward": 0.5714577580600049,
+    "best_Ebend": 6.133421272395273,
+    "best_Pwall": 0.0,
+    "best_minY": 0.0,
+    "greedy_rollout_span": 0.5003526562970351,
+    "greedy_rollout_c": [
+      0,
+      2,
+      -1
+    ],
+    "mean_return_last2k": 0.09843847238298993,
+    "mean_span_last2k": 0.500352656297035,
+    "std_span_last2k": 1.1102230246251565e-16,
+    "elapsed_s": 24.478794813156128
+  },
+  "Q-learning + \u03b5-greedy": {
+    "best_c": [
+      3,
+      0,
+      4
+    ],
+    "best_span": 0.9460940455263984,
+    "best_reward": 0.20889402832575876,
+    "best_Ebend": 14.744000344012793,
+    "best_Pwall": 0.0,
+    "best_minY": 0.0,
+    "greedy_rollout_span": 0.8542628535567939,
+    "greedy_rollout_c": [
+      2,
+      0,
+      1
+    ],
+    "mean_return_last2k": 0.31992068821493436,
+    "mean_span_last2k": 0.8496775147935207,
+    "std_span_last2k": 0.05111424779878748,
+    "elapsed_s": 23.5399489402771
+  },
+  "Greedy local search": {
+    "best_c": [
+      -2,
+      1,
+      -2
+    ],
+    "best_span": 0.9234187980794994,
+    "best_reward": 0.4624423386702902,
+    "best_Ebend": 9.219529188184184,
+    "best_Pwall": 0.0,
+    "best_minY": 0.0,
+    "greedy_rollout_span": null,
+    "greedy_rollout_c": null,
+    "mean_return_last2k": 0.34153659962215327,
+    "mean_span_last2k": 0.7852356966304843,
+    "std_span_last2k": 0.013632368678299225,
+    "elapsed_s": 141.88623905181885
+  },
+  "SARSA + \u03b5-greedy": {
+    "best_c": [
+      3,
+      0,
+      4
+    ],
+    "best_span": 0.9460940455263984,
+    "best_reward": 0.20889402832575876,
+    "best_Ebend": 14.744000344012793,
+    "best_Pwall": 0.0,
+    "best_minY": 0.0,
+    "greedy_rollout_span": 0.8131530689364854,
+    "greedy_rollout_c": [
+      0,
+      3,
+      2
+    ],
+    "mean_return_last2k": 0.2299762864464918,
+    "mean_span_last2k": 0.6844936109763157,
+    "std_span_last2k": 0.12401735936219586,
+    "elapsed_s": 23.78851890563965
+  }
+}

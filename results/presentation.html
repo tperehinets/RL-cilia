@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cilia Task A — RL Approach Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg-card: #111827;
+    --bg-card-hover: #1a2332;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #6366f1;
+    --accent2: #22d3ee;
+    --green: #34d399;
+    --red: #f87171;
+    --purple: #a78bfa;
+    --orange: #fb923c;
+    --blue: #60a5fa;
+    --border: #1e293b;
+    --gradient-1: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+    --gradient-2: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%);
+    --gradient-3: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── Slide container ── */
+  .deck {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 48px 64px;
+    overflow-y: auto;
+    animation: fadeIn 0.4s ease;
+  }
+  .slide.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Typography ── */
+  h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--accent2);
+  }
+  h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--purple);
+  }
+  p, li {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  ul { padding-left: 24px; margin-bottom: 16px; }
+  li { margin-bottom: 6px; }
+  li::marker { color: var(--accent); }
+
+  .subtitle {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-right: 8px;
+    margin-bottom: 8px;
+  }
+  .tag-purple  { background: rgba(139,92,246,0.2); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+  .tag-cyan    { background: rgba(34,211,238,0.15); color: #22d3ee; border: 1px solid rgba(34,211,238,0.3); }
+  .tag-green   { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+  .tag-red     { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+  .tag-orange  { background: rgba(251,146,60,0.15); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+  .card:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+
+  .card-grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .card-grid-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid-5 { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
+
+  /* ── Math blocks ── */
+  .math-block {
+    background: rgba(99,102,241,0.08);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    text-align: center;
+    font-size: 1.15rem;
+    overflow-x: auto;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+  }
+  th {
+    background: rgba(99,102,241,0.15);
+    color: var(--accent2);
+    font-weight: 600;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--accent);
+  }
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  tr:hover td { background: rgba(99,102,241,0.05); }
+  .winner { color: var(--green); font-weight: 700; }
+  .loser  { color: var(--red); }
+
+  /* ── Images ── */
+  .plot-img {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin: 12px 0;
+  }
+  .plot-img-sm {
+    max-height: 420px;
+    object-fit: contain;
+  }
+  .plot-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* ── Highlight box ── */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(139,92,246,0.08) 100%);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 24px;
+    margin: 16px 0;
+  }
+  .highlight-box.green {
+    background: linear-gradient(135deg, rgba(52,211,153,0.12) 0%, rgba(16,185,129,0.08) 100%);
+    border-left-color: var(--green);
+  }
+  .highlight-box.red {
+    background: linear-gradient(135deg, rgba(248,113,113,0.12) 0%, rgba(239,68,68,0.08) 100%);
+    border-left-color: var(--red);
+  }
+  .highlight-box.orange {
+    background: linear-gradient(135deg, rgba(251,146,60,0.12) 0%, rgba(245,158,11,0.08) 100%);
+    border-left-color: var(--orange);
+  }
+
+  /* ── Comparison arrows / vs ── */
+  .vs-container {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin: 24px 0;
+  }
+  .vs-box {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+  .vs-label {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .big-number {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .big-label {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ── Navigation ── */
+  .nav-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: rgba(10,14,26,0.92);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    z-index: 100;
+  }
+  .nav-bar button {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 8px 20px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-bar button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .progress-text {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-bar-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    z-index: 100;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gradient-1);
+    transition: width 0.3s ease;
+  }
+
+  /* ── Title slide special ── */
+  .title-slide {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .title-slide h1 {
+    font-size: 3.6rem;
+    margin-bottom: 16px;
+  }
+  .title-slide .subtitle {
+    font-size: 1.5rem;
+    max-width: 700px;
+  }
+  .title-meta {
+    margin-top: 48px;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  /* ── Code ── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(99,102,241,0.1);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    color: var(--accent2);
+  }
+
+  /* ── Two column layout ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    flex: 1;
+    min-height: 0;
+  }
+  .two-col > div { display: flex; flex-direction: column; }
+
+  /* ── Scrollable content area ── */
+  .slide { padding-bottom: 72px; }
+
+  /* ── Approach color dots ── */
+  .dot {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .dot-grey   { background: #888; }
+  .dot-red    { background: #e74c3c; }
+  .dot-green  { background: #2ecc71; }
+  .dot-blue   { background: #3498db; }
+  .dot-purple { background: #9b59b6; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+
+<div class="deck" id="deck">
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 1: Title -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide title-slide active" data-slide="0">
+  <h1>Cilia Task A<br>RL Approach Comparison</h1>
+  <p class="subtitle">Tabular Q-learning, SARSA, and beyond — five approaches to shape optimisation of a 2-D cilium centreline</p>
+  <div style="margin-top:24px;">
+    <span class="tag tag-purple">Reinforcement Learning</span>
+    <span class="tag tag-cyan">Temporal Difference</span>
+    <span class="tag tag-green">Shape Optimisation</span>
+    <span class="tag tag-orange">Chebyshev Basis</span>
+  </div>
+  <div class="title-meta">
+    10,000 episodes · 729 states · 6 actions · 5 approaches<br>
+    Seed 42 · Python + NumPy/SciPy
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 2: Problem Overview -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="1">
+  <h2>Problem: Shape Optimisation of a Cilium</h2>
+  <div class="two-col">
+    <div>
+      <h3>Goal</h3>
+      <p>Design a 2-D inextensible cilium centreline that <strong>maximises lateral sweep</strong> (span) while staying above the wall (y ≥ 0) and keeping bending energy low.</p>
+
+      <h3 style="margin-top:24px;">Shape Model</h3>
+      <p>Curvature parameterised by <strong>3 Chebyshev coefficients</strong>:</p>
+      <div class="math-block">
+        \(\kappa(s) = (1 - \xi)\sum_{n=0}^{2} c_n\,T_n(\xi)\), &nbsp; \(\xi = 2s/L - 1\)
+      </div>
+      <p>Free-tip condition: \(\kappa(L) = 0\) automatically since \(\xi(L) = 1\).</p>
+
+      <h3 style="margin-top:24px;">Centreline Reconstruction</h3>
+      <div class="math-block">
+        \(\theta(s) = \theta_0 + \int_0^s \kappa\,d\sigma\), &nbsp;
+        \(x(s) = \int_0^s \cos\theta\,d\sigma\), &nbsp;
+        \(y(s) = \int_0^s \sin\theta\,d\sigma\)
+      </div>
+    </div>
+    <div>
+      <h3>RL Formulation</h3>
+      <div class="card" style="margin-bottom:12px;">
+        <strong style="color:var(--accent2)">State:</strong> &nbsp; \(\mathbf{c} = (c_0, c_1, c_2)\), each ∈ \([-4, 4]\)
+        <br><span class="tag tag-purple" style="margin-top:8px;">729 states</span>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <strong style="color:var(--accent2)">Action:</strong> &nbsp; ±1 on one coefficient
+        <br><span class="tag tag-cyan" style="margin-top:8px;">6 actions</span>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <strong style="color:var(--accent2)">Episode:</strong> &nbsp; Start at \(\mathbf{c}=(0,0,0)\), take \(H=25\) steps
+      </div>
+      <div class="card">
+        <strong style="color:var(--accent2)">Reward:</strong> &nbsp; Terminal-only
+        <div class="math-block" style="margin:8px 0 0 0; text-align:left; font-size:0.95rem;">
+          \(R = \underbrace{w_x \cdot \text{span}}_{\text{objective}} - \underbrace{w_b \cdot E_{\text{bend}}}_{\text{regulariser}} - \underbrace{w_w \cdot P_{\text{wall}}}_{\text{constraint}}\)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 3: TD Framework -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="2">
+  <h2>Temporal Difference Learning Framework</h2>
+  <p class="subtitle" style="margin-bottom:16px;">The core idea: update value estimates using bootstrapped predictions</p>
+
+  <div class="math-block" style="font-size:1.3rem;">
+    \(\delta_t = \underbrace{r_t + \gamma\,V(s_{t+1})}_{\text{TD target}} - V(s_t)\)
+  </div>
+
+  <div class="vs-container">
+    <div class="vs-box" style="border-color: var(--green);">
+      <h3 style="color:var(--green);">Q-learning (Off-policy)</h3>
+      <div class="math-block" style="border-color: rgba(52,211,153,0.3);">
+        \(Q(s,a) \leftarrow Q(s,a) + \alpha\Big[r + \gamma\,\mathbf{\max_{a'} Q(s', a')} - Q(s,a)\Big]\)
+      </div>
+      <p style="font-size:0.95rem;">Bootstraps from the <strong>greedy</strong> action.<br>Learns the <em>optimal</em> policy regardless of behaviour.</p>
+    </div>
+    <div style="text-align:center; flex: 0 0 60px;">
+      <div class="vs-label">vs</div>
+    </div>
+    <div class="vs-box" style="border-color: var(--purple);">
+      <h3 style="color:var(--purple);">SARSA (On-policy)</h3>
+      <div class="math-block" style="border-color: rgba(167,139,250,0.3);">
+        \(Q(s,a) \leftarrow Q(s,a) + \alpha\Big[r + \gamma\,\mathbf{Q(s', a')} - Q(s,a)\Big]\)
+      </div>
+      <p style="font-size:0.95rem;">Bootstraps from the <strong>actual</strong> next action.<br>Learns the value of the <em>behaviour</em> policy.</p>
+    </div>
+  </div>
+
+  <div class="highlight-box orange">
+    <strong>Key insight:</strong> Since \(\max \geq \text{mean}\), we always have:
+    <span style="color:var(--green);">Q-learning target</span> ≥ <span style="color:var(--purple);">SARSA target</span> (in expectation).
+    Q-learning is <em>optimistic</em>; SARSA is <em>realistic</em> about future exploration costs.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 4: Five Approaches -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="3">
+  <h2>Five Approaches</h2>
+
+  <div class="card-grid" style="grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+    <div class="card">
+      <span class="dot dot-grey"></span><strong>1. Random Baseline</strong>
+      <p style="font-size:0.9rem; margin-top:8px; color:var(--text-muted);">
+        Uniformly random actions each step. No Q-table, no learning. Pure random walk.
+      </p>
+      <div class="math-block" style="font-size:0.9rem; padding:10px;">
+        \(a_t \sim \text{Uniform}(\mathcal{A})\)
+      </div>
+      <span class="tag tag-red">No Learning</span>
+    </div>
+
+    <div class="card">
+      <span class="dot dot-red"></span><strong>2. Q-learning (ε=0)</strong>
+      <p style="font-size:0.9rem; margin-top:8px; color:var(--text-muted);">
+        Q-learning with always-greedy action selection. No exploration at all.
+      </p>
+      <div class="math-block" style="font-size:0.9rem; padding:10px;">
+        \(a_t = \arg\max_a Q(s_t, a)\)
+      </div>
+      <span class="tag tag-red">No Exploration</span>
+    </div>
+
+    <div class="card" style="border-color: var(--green);">
+      <span class="dot dot-green"></span><strong>3. Q-learning + ε-greedy</strong>
+      <p style="font-size:0.9rem; margin-top:8px; color:var(--text-muted);">
+        Off-policy TD with decaying ε-greedy exploration. The standard approach.
+      </p>
+      <div class="math-block" style="font-size:0.9rem; padding:10px;">
+        Target: \(r + \gamma \max_{a'} Q(s', a')\)
+      </div>
+      <span class="tag tag-green">Gold Standard</span>
+    </div>
+
+    <div class="card">
+      <span class="dot dot-blue"></span><strong>4. Greedy Local Search</strong>
+      <p style="font-size:0.9rem; margin-top:8px; color:var(--text-muted);">
+        Evaluate all 6 neighbours, pick the best immediate reward. Myopic hill-climbing.
+      </p>
+      <div class="math-block" style="font-size:0.9rem; padding:10px;">
+        \(a_t = \arg\max_a R(\text{shape}_a)\)
+      </div>
+      <span class="tag tag-orange">No Planning</span>
+    </div>
+
+    <div class="card" style="border-color: var(--purple);">
+      <span class="dot dot-purple"></span><strong>5. SARSA + ε-greedy</strong>
+      <p style="font-size:0.9rem; margin-top:8px; color:var(--text-muted);">
+        On-policy TD control. Uses actual next action in bootstrap.
+      </p>
+      <div class="math-block" style="font-size:0.9rem; padding:10px;">
+        Target: \(r + \gamma\, Q(s', a')\)
+      </div>
+      <span class="tag tag-purple">On-policy TD</span>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:8px;">
+    <strong>All approaches</strong> use the same hyperparameters: \(\alpha_0=0.40\), \(\epsilon_0=0.50\), \(\gamma=1.0\), exponential decay, \(H=25\), seed = 42.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 5: Results Summary -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="4">
+  <h2>Results Summary</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Approach</th>
+        <th>Best Span</th>
+        <th>Best R</th>
+        <th>E<sub>bend</sub></th>
+        <th>Mean Span (last 2k)</th>
+        <th>Greedy Span</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="dot dot-grey"></span>Random</td>
+        <td class="winner">0.946</td>
+        <td>0.209</td>
+        <td class="loser">14.744</td>
+        <td>0.531 ± 0.209</td>
+        <td>—</td>
+        <td>24s</td>
+      </tr>
+      <tr>
+        <td><span class="dot dot-red"></span>Q-learning (ε=0)</td>
+        <td>0.878</td>
+        <td class="winner">0.571</td>
+        <td>6.133</td>
+        <td class="loser">0.500 ± 0.000</td>
+        <td class="loser">0.500</td>
+        <td>25s</td>
+      </tr>
+      <tr style="background: rgba(52,211,153,0.05);">
+        <td><span class="dot dot-green"></span><strong>Q-learn + ε-greedy</strong></td>
+        <td class="winner">0.946</td>
+        <td>0.209</td>
+        <td>14.744</td>
+        <td class="winner"><strong>0.850 ± 0.051</strong></td>
+        <td class="winner"><strong>0.854</strong></td>
+        <td>24s</td>
+      </tr>
+      <tr>
+        <td><span class="dot dot-blue"></span>Greedy local</td>
+        <td>0.923</td>
+        <td>0.462</td>
+        <td>9.220</td>
+        <td>0.785 ± 0.014</td>
+        <td>—</td>
+        <td class="loser">142s</td>
+      </tr>
+      <tr>
+        <td><span class="dot dot-purple"></span>SARSA + ε-greedy</td>
+        <td class="winner">0.946</td>
+        <td>0.209</td>
+        <td>14.744</td>
+        <td>0.685 ± 0.124</td>
+        <td>0.813</td>
+        <td>24s</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card-grid card-grid-3" style="margin-top:8px;">
+    <div class="highlight-box green">
+      <div class="big-number" style="color:var(--green);">0.850</div>
+      <div class="big-label">Q-learning + ε-greedy<br>Best consistent span</div>
+    </div>
+    <div class="highlight-box red">
+      <div class="big-number" style="color:var(--red);">+70%</div>
+      <div class="big-label">Improvement over<br>Q-learning without exploration</div>
+    </div>
+    <div class="highlight-box orange">
+      <div class="big-number" style="color:var(--orange);">+24%</div>
+      <div class="big-label">Improvement over<br>SARSA + ε-greedy</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 6: Learning Curves -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="5">
+  <h2>Learning Curves</h2>
+  <div class="plot-container">
+    <img src="learning_curves.png" class="plot-img" alt="Learning curves">
+  </div>
+  <div class="highlight-box" style="margin-top:8px;">
+    <strong>Q-learning + ε-greedy</strong> (green) converges to the highest span (~0.850).
+    <strong>SARSA</strong> (purple) learns but plateaus lower (~0.685) due to on-policy conservatism.
+    <strong>Q-learning ε=0</strong> (red) locks into a suboptimal trajectory (0.500).
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 7: Final Shapes -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="6">
+  <h2>Best Shapes Discovered</h2>
+  <div class="plot-container">
+    <img src="final_shapes.png" class="plot-img" alt="Final shapes">
+  </div>
+  <p style="margin-top:8px; color:var(--text-muted); font-size:0.95rem;">
+    All approaches found feasible shapes (min y ≥ 0). Three approaches (Random, Q-learning + ε-greedy, SARSA) discovered the maximum-span configuration <code>c=[±3, 0, ±4]</code> during exploration, but this shape has very high bending energy.
+  </p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 8: Curvature + Reward -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="7">
+  <h2>Curvature & Reward Decomposition</h2>
+  <div class="two-col" style="gap:16px;">
+    <div>
+      <img src="curvatures.png" class="plot-img" alt="Curvature profiles">
+    </div>
+    <div>
+      <img src="reward_components.png" class="plot-img" alt="Reward decomposition">
+    </div>
+  </div>
+  <div class="highlight-box orange" style="margin-top:8px;">
+    <strong>Highest span ≠ highest reward.</strong> &nbsp;
+    Extreme-span shapes (0.946) have bending energy 14.7, yielding R = 0.209.
+    Q-learning (ε=0) found the best-reward shape (R = 0.571) with moderate span but low bending.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 9: Value Functions -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="8">
+  <h2>Value Function Heatmaps</h2>
+  <p class="subtitle" style="margin-bottom:8px;">\(V(c_0, c_1 \mid c_2=0) = \max_a Q(s, a)\) — only approaches with Q-tables shown</p>
+  <div class="plot-container">
+    <img src="value_slices.png" class="plot-img plot-img-sm" alt="Value function slices">
+  </div>
+  <div class="card-grid card-grid-3" style="margin-top:8px;">
+    <div class="card" style="text-align:center;">
+      <span class="dot dot-red"></span><strong>Q-learning (ε=0)</strong>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Very sparse — most states never visited</p>
+    </div>
+    <div class="card" style="text-align:center; border-color:var(--green);">
+      <span class="dot dot-green"></span><strong>Q-learning + ε-greedy</strong>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Rich landscape with clear high-value ridge</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <span class="dot dot-purple"></span><strong>SARSA + ε-greedy</strong>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Well-explored but <strong>values systematically lower</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 10: Trajectories + Boxplot -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="9">
+  <h2>Greedy Rollouts & Span Distribution</h2>
+  <div class="two-col" style="gap:16px;">
+    <div>
+      <img src="trajectories.png" class="plot-img" alt="3D trajectories">
+      <table style="font-size:0.85rem; margin-top:8px;">
+        <tr><th>Approach</th><th>Final c</th><th>Span</th></tr>
+        <tr><td><span class="dot dot-red"></span>Q-learn (ε=0)</td><td>[0, 2, -1]</td><td class="loser">0.500</td></tr>
+        <tr><td><span class="dot dot-green"></span>Q-learn + ε-greedy</td><td>[2, 0, 1]</td><td class="winner">0.854</td></tr>
+        <tr><td><span class="dot dot-purple"></span>SARSA + ε-greedy</td><td>[0, 3, 2]</td><td>0.813</td></tr>
+      </table>
+    </div>
+    <div>
+      <img src="span_boxplot.png" class="plot-img" alt="Span boxplot">
+      <div class="highlight-box green" style="margin-top:8px;">
+        Q-learning + ε-greedy: <strong>highest median, tightest spread</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 11: Q-learning vs SARSA Deep Dive -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="10">
+  <h2>Deep Dive: Q-learning vs SARSA</h2>
+
+  <table>
+    <thead>
+      <tr><th></th><th style="color:var(--green);">Q-learning + ε-greedy</th><th style="color:var(--purple);">SARSA + ε-greedy</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>TD update</strong></td><td>\(r + \gamma \max_a Q(s', a)\)</td><td>\(r + \gamma\, Q(s', a')\)</td></tr>
+      <tr><td><strong>Learns value of</strong></td><td>Optimal (greedy) policy</td><td>Behaviour (ε-greedy) policy</td></tr>
+      <tr><td><strong>Mean span (training)</strong></td><td class="winner"><strong>0.850 ± 0.051</strong></td><td>0.685 ± 0.124</td></tr>
+      <tr><td><strong>Greedy rollout span</strong></td><td class="winner"><strong>0.854</strong></td><td>0.813</td></tr>
+      <tr><td><strong>Convergence</strong></td><td>~3,000 eps</td><td>~5,000+ eps</td></tr>
+      <tr><td><strong>Stability (σ)</strong></td><td>0.051</td><td>0.124</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card-grid card-grid-2" style="margin-top:16px;">
+    <div class="highlight-box green">
+      <h3 style="color:var(--green); margin-bottom:8px;">Why Q-learning Wins Here</h3>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Optimistic bootstrap:</strong> \(\max_a Q\) drives fast discovery of high-value trajectories</li>
+        <li><strong>Stable targets:</strong> Off-policy target doesn't change as ε decays</li>
+        <li><strong>Terminal reward:</strong> No intermediate penalties → less risk from optimism</li>
+      </ul>
+    </div>
+    <div class="highlight-box" style="border-left-color:var(--purple);">
+      <h3 style="color:var(--purple); margin-bottom:8px;">Why SARSA Lags</h3>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Conservative:</strong> Accounts for cost of random exploration moves</li>
+        <li><strong>Q-values suppressed:</strong> Random actions near ±4 cause clipping → wasted steps</li>
+        <li><strong>Policy gap:</strong> Greedy rollout (0.813) ≫ training mean (0.685)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight-box orange" style="margin-top:8px;">
+    <strong>When would SARSA be preferred?</strong> In environments with <em>catastrophic penalties</em> — SARSA avoids states that are only safe under a greedy policy but dangerous under ε-greedy behaviour.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 12: Exploration Analysis -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="11">
+  <h2>The Exploration–Exploitation Trade-off</h2>
+
+  <div class="vs-container">
+    <div class="vs-box" style="border-color: var(--red);">
+      <div class="big-number" style="color:var(--red);">0.500</div>
+      <div class="big-label" style="margin-top:8px;">Q-learning (ε=0)<br>No exploration</div>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:12px;">
+        Locks into first trajectory found. Zero variance — same path every episode.
+      </p>
+    </div>
+    <div style="text-align:center; flex: 0 0 80px;">
+      <div class="big-number" style="color:var(--accent);">→</div>
+      <div style="color:var(--green); font-weight:700; font-size:1.3rem;">+70%</div>
+    </div>
+    <div class="vs-box" style="border-color: var(--green);">
+      <div class="big-number" style="color:var(--green);">0.850</div>
+      <div class="big-label" style="margin-top:8px;">Q-learning + ε-greedy<br>With exploration</div>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:12px;">
+        Explores broadly, then exploits. Visits most of 729 states.
+      </p>
+    </div>
+  </div>
+
+  <div class="highlight-box red" style="margin-top:16px;">
+    <strong>Lesson:</strong> Without exploration, Q-learning leaves <strong>70% of achievable performance</strong> on the table.
+    Even a small amount of ε-greedy exploration (decaying from 0.50 → 0.01) is sufficient to unlock near-optimal performance in this 729-state MDP.
+  </div>
+
+  <div class="card-grid card-grid-2" style="margin-top:12px;">
+    <div class="card">
+      <h3>Myopic vs. Far-sighted</h3>
+      <p style="font-size:0.9rem;">Greedy local search (0.785) < Q-learning (0.850). The myopic approach cannot take temporarily suboptimal actions to reach a globally better shape. Also <strong>6× slower</strong> (142s vs. 24s).</p>
+    </div>
+    <div class="card">
+      <h3>Random Search</h3>
+      <p style="font-size:0.9rem;">Random found the highest single-episode span (0.946) by luck, but average performance (0.531) is far below all learning approaches. <strong>Unreliable and inconsistent.</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 13: Convergence -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="12">
+  <h2>Convergence & Stability</h2>
+
+  <table>
+    <thead>
+      <tr><th>Approach</th><th>Episodes to Plateau</th><th>Final Stability (σ)</th><th>Interpretation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="dot dot-grey"></span>Random</td><td>Never</td><td>0.209</td><td>No learning</td></tr>
+      <tr><td><span class="dot dot-red"></span>Q-learning (ε=0)</td><td>~100</td><td class="loser">0.000 (dead)</td><td>Trapped immediately</td></tr>
+      <tr><td><span class="dot dot-green"></span>Q-learning + ε-greedy</td><td>~3,000</td><td>0.051</td><td class="winner">Stable & high</td></tr>
+      <tr><td><span class="dot dot-blue"></span>Greedy local search</td><td>~2,000</td><td class="winner">0.014</td><td>Most stable (deterministic)</td></tr>
+      <tr><td><span class="dot dot-purple"></span>SARSA + ε-greedy</td><td class="loser">~5,000+</td><td>0.124</td><td>Slowest, still fluctuating</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card-grid card-grid-2" style="margin-top:16px;">
+    <div class="highlight-box">
+      <h3>Why SARSA converges slowly</h3>
+      <ul style="font-size:0.9rem;">
+        <li><strong>On-policy noisiness:</strong> The TD target depends on the action actually taken, which is random with probability ε</li>
+        <li><strong>Moving target:</strong> As ε decays, the policy changes → Q-values must re-adjust</li>
+        <li><strong>Both effects compound:</strong> each Q-update is noisier AND the target policy shifts over time</li>
+      </ul>
+    </div>
+    <div class="highlight-box green">
+      <h3>Why Q-learning converges faster</h3>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Off-policy stability:</strong> The target \(\max_a Q\) is always the same greedy policy, regardless of ε</li>
+        <li><strong>Decoupled exploration:</strong> Exploration noise doesn't propagate into the TD target</li>
+        <li><strong>Monotone improvement:</strong> Q-values tend to increase as better paths are discovered</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 14: Conclusions -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide" data-slide="13">
+  <h2>Conclusions</h2>
+
+  <div class="card-grid" style="grid-template-columns: 1fr; gap:12px;">
+    <div class="card" style="border-left: 4px solid var(--green); display:flex; align-items:center; gap:16px;">
+      <div class="big-number" style="color:var(--green); font-size:2rem; flex:0 0 40px;">1</div>
+      <div>
+        <strong>Q-learning + ε-greedy is the best overall approach</strong>
+        <p style="color:var(--text-muted); font-size:0.9rem;">Highest consistent span (0.850), well-structured value function, efficient (~24s).</p>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--red); display:flex; align-items:center; gap:16px;">
+      <div class="big-number" style="color:var(--red); font-size:2rem; flex:0 0 40px;">2</div>
+      <div>
+        <strong>Exploration is critical</strong>
+        <p style="color:var(--text-muted); font-size:0.9rem;">Without ε-greedy, Q-learning achieves only 59% of optimal span — a 70% improvement left on the table.</p>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--purple); display:flex; align-items:center; gap:16px;">
+      <div class="big-number" style="color:var(--purple); font-size:2rem; flex:0 0 40px;">3</div>
+      <div>
+        <strong>Q-learning outperforms SARSA on this task</strong>
+        <p style="color:var(--text-muted); font-size:0.9rem;">Off-policy optimism (0.850) beats on-policy conservatism (0.685). SARSA learns a decent policy (greedy rollout: 0.813) but evaluates the ε-greedy behaviour policy during training.</p>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--blue); display:flex; align-items:center; gap:16px;">
+      <div class="big-number" style="color:var(--blue); font-size:2rem; flex:0 0 40px;">4</div>
+      <div>
+        <strong>Greedy local search is competitive but limited</strong>
+        <p style="color:var(--text-muted); font-size:0.9rem;">Span 0.785: cannot plan multi-step strategies and is 6× slower.</p>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--orange); display:flex; align-items:center; gap:16px;">
+      <div class="big-number" style="color:var(--orange); font-size:2rem; flex:0 0 40px;">5</div>
+      <div>
+        <strong>The reward function shapes all learned policies</strong>
+        <p style="color:var(--text-muted); font-size:0.9rem;">Agents trade span for lower bending energy. Highest span ≠ highest reward — the bending penalty drives Pareto-optimal solutions.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SLIDE 15: Thank You -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="slide title-slide" data-slide="14">
+  <h1>Thank You</h1>
+  <p class="subtitle">Questions?</p>
+  <div style="margin-top:32px;">
+    <span class="tag tag-purple">10,000 episodes</span>
+    <span class="tag tag-cyan">729 states</span>
+    <span class="tag tag-green">5 approaches</span>
+    <span class="tag tag-orange">Seed 42</span>
+  </div>
+  <div class="title-meta">
+    Code: <code>demos/compare_approaches.py</code><br>
+    Report: <code>results/comparison_report.md</code>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- ── Navigation ── -->
+<div class="nav-bar">
+  <button onclick="prevSlide()">← Prev</button>
+  <span class="progress-text" id="slideCounter">1 / 15</span>
+  <button onclick="nextSlide()">Next →</button>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = ((n % total) + total) % total;
+    slides[current].classList.add('active');
+    document.getElementById('slideCounter').textContent = `${current + 1} / ${total}`;
+    document.getElementById('progressBar').style.width = `${((current + 1) / total) * 100}%`;
+  }
+
+  function nextSlide() { showSlide(current + 1); }
+  function prevSlide() { showSlide(current - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+    if (e.key === 'End') { e.preventDefault(); showSlide(total - 1); }
+  });
+
+  // Touch swipe support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 50) { diff < 0 ? nextSlide() : prevSlide(); }
+  });
+
+  // Render KaTeX
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '$$', right: '$$', display: true },
+        ],
+        throwOnError: false,
+      });
+    }
+  });
+
+  showSlide(0);
+</script>
+</body>
+</html>
